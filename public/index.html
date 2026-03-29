@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URL Shortener</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f5f5;
+      padding: 20px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    header {
+      padding: 20px;
+      border-bottom: 1px solid #eee;
+    }
+    h1 {
+      font-size: 20px;
+      font-weight: 600;
+      color: #333;
+    }
+    .subtitle {
+      font-size: 12px;
+      color: #666;
+      margin-top: 4px;
+    }
+    .main {
+      padding: 20px;
+    }
+    .create-section {
+      background: #fafafa;
+      border: 1px dashed #ccc;
+      padding: 16px;
+      border-radius: 4px;
+      margin-bottom: 24px;
+    }
+    .form-group {
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: #555;
+      margin-bottom: 4px;
+    }
+    input[type="url"], input[type="text"] {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    .row {
+      display: flex;
+      gap: 12px;
+    }
+    .col {
+      flex: 1;
+    }
+    button {
+      background: #333;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #555;
+    }
+    button:disabled {
+      background: #999;
+      cursor: not-allowed;
+    }
+    .links-section {
+      border-top: 1px solid #eee;
+      padding-top: 20px;
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+    }
+    .link-card {
+      border: 1px solid #eee;
+      border-radius: 4px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .link-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 8px;
+    }
+    .short-url {
+      font-weight: 600;
+      color: #0066cc;
+      font-size: 14px;
+    }
+    .original-url {
+      font-size: 12px;
+      color: #666;
+      word-break: break-all;
+      margin-bottom: 8px;
+    }
+    .stats {
+      display: flex;
+      gap: 16px;
+      font-size: 11px;
+      color: #777;
+    }
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .stat-value {
+      font-weight: 600;
+      color: #333;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-small {
+      padding: 4px 8px;
+      font-size: 11px;
+      background: #f0f0f0;
+      color: #333;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .btn-small:hover {
+      background: #e0e0e0;
+    }
+    .btn-danger {
+      background: #ffe0e0;
+      color: #cc0000;
+    }
+    .btn-danger:hover {
+      background: #ffd0d0;
+    }
+    .cli-example {
+      margin-top: 24px;
+      padding: 16px;
+      background: #1a1a1a;
+      border-radius: 4px;
+      color: #00ff00;
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 12px;
+    }
+    .error {
+      background: #ffe0e0;
+      color: #cc0000;
+      padding: 8px 12px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>URL Shortener</h1>
+      <p class="subtitle">极简自托管短链服务</p>
+    </header>
+
+    <div class="main">
+      <div id="error-container"></div>
+
+      <!-- 创建短链 -->
+      <div class="create-section">
+        <div class="form-group">
+          <label>原始 URL *</label>
+          <input type="url" id="url-input" placeholder="https://example.com/very/long/url/here">
+        </div>
+        <div class="row">
+          <div class="col form-group">
+            <label>自定义短码（可选）</label>
+            <input type="text" id="code-input" placeholder="留空自动生成">
+          </div>
+          <div class="col" style="display: flex; align-items: flex-end;">
+            <button id="create-btn" onclick="createShortLink()">创建短链</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 短链列表 -->
+      <div class="links-section">
+        <div class="section-header">
+          <span class="section-title">我的短链</span>
+          <span id="link-count" style="font-size: 11px; color: #777;">共 0 条</span>
+        </div>
+        <div id="links-container">
+          <div class="empty-state">还没有短链接</div>
+        </div>
+      </div>
+
+      <!-- CLI示例 -->
+      <div class="cli-example">
+        <div>CLI 使用示例：</div>
+        <div style="margin-top: 8px;">$ npx url-shortener create https://example.com/long-url</div>
+        <div>✓ Created: http://localhost:3000/abc123</div>
+        <div style="margin-top: 8px;">$ npx url-shortener list</div>
+        <div>SHORT       ORIGINAL URL                    CLICKS  CREATED</div>
+        <div>abc123      https://example.com/lo...       1,247   2d ago</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function createShortLink() {
+      const urlInput = document.getElementById('url-input');
+      const codeInput = document.getElementById('code-input');
+      const btn = document.getElementById('create-btn');
+
+      const url = urlInput.value.trim();
+      const code = codeInput.value.trim();
+
+      if (!url) {
+        showError('请输入 URL');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '创建中...';
+      hideError();
+
+      try {
+        const response = await fetch('/api/shorten', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ url, code: code || undefined })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || '创建失败');
+        }
+
+        urlInput.value = '';
+        codeInput.value = '';
+        loadLinks();
+      } catch (error) {
+        showError(error.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '创建短链';
+      }
+    }
+
+    async function loadLinks() {
+      try {
+        const response = await fetch('/api/urls');
+        const data = await response.json();
+
+        const container = document.getElementById('links-container');
+        const countEl = document.getElementById('link-count');
+
+        if (data.urls.length === 0) {
+          container.innerHTML = '<div class="empty-state">还没有短链接</div>';
+          countEl.textContent = '共 0 条';
+          return;
+        }
+
+        countEl.textContent = `共 ${data.urls.length} 条`;
+
+        container.innerHTML = data.urls.map(url => `
+          <div class="link-card">
+            <div class="link-header">
+              <div>
+                <div class="short-url">${url.short_url}</div>
+                <div class="original-url">${url.original_url}</div>
+              </div>
+              <div class="actions">
+                <button class="btn-small" onclick="copyToClipboard('${url.short_url}')">复制</button>
+                <button class="btn-small" onclick="showStats('${url.short_code}')">统计</button>
+                <button class="btn-small btn-danger" onclick="deleteLink('${url.short_code}')">删除</button>
+              </div>
+            </div>
+            <div class="stats">
+              <span class="stat-item">点击: <span class="stat-value">${url.clicks}</span></span>
+              <span class="stat-item">创建: <span class="stat-value">${timeAgo(url.created_at)}</span></span>
+            </div>
+          </div>
+        `).join('');
+      } catch (error) {
+        console.error('加载短链失败:', error);
+      }
+    }
+
+    async function deleteLink(code) {
+      if (!confirm(`确定要删除短链 "${code}" 吗？`)) {
+        return;
+      }
+
+      try {
+        const response = await fetch(`/api/urls/${code}`, {
+          method: 'DELETE'
+        });
+
+        if (!response.ok) {
+          throw new Error('删除失败');
+        }
+
+        loadLinks();
+      } catch (error) {
+        showError(error.message);
+      }
+    }
+
+    function showStats(code) {
+      window.open(`/api/urls/${code}/stats`, '_blank');
+    }
+
+    function copyToClipboard(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        alert('已复制到剪贴板');
+      }).catch(() => {
+        showError('复制失败');
+      });
+    }
+
+    function showError(message) {
+      const container = document.getElementById('error-container');
+      container.innerHTML = `<div class="error">${message}</div>`;
+    }
+
+    function hideError() {
+      document.getElementById('error-container').innerHTML = '';
+    }
+
+    function timeAgo(dateString) {
+      const date = new Date(dateString);
+      const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
+
+      const intervals = {
+        year: 31536000,
+        month: 2592000,
+        week: 604800,
+        day: 86400,
+        hour: 3600,
+        minute: 60
+      };
+
+      for (const [unit, secondsInUnit] of Object.entries(intervals)) {
+        const interval = Math.floor(seconds / secondsInUnit);
+        if (interval >= 1) {
+          return `${interval}${unit.charAt(0)} ago`;
+        }
+      }
+
+      return 'just now';
+    }
+
+    // Load links on page load
+    loadLinks();
+
+    // Auto-refresh every 30 seconds
+    setInterval(loadLinks, 30000);
+  </script>
+</body>
+</html>

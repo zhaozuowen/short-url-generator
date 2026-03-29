@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "Bash(echo:*)",
+      "Bash(B=\"/c/Users/admin/.claude/skills/gstack/browse/dist/browse\")",
+      "Bash(\"$B\" goto \"file:///tmp/gstack-sketch-1774770479.html\")",
+      "Bash(\"$B\" screenshot /tmp/gstack-sketch.png)",
+      "Bash(git init:*)",
+      "Bash(git config:*)",
+      "Bash(npm install:*)",
+      "Bash(npm test)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)"
+    ]
+  }
+}

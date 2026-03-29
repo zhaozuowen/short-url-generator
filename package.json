@@ -1,0 +1,38 @@
+{
+  "name": "@yourname/url-shortener",
+  "version": "0.1.0.0",
+  "description": "极简自托管 URL 短链服务 - <500行核心代码，完整测试覆盖",
+  "main": "src/index.js",
+  "bin": {
+    "url-shortener": "./src/cli/index.js"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "serve": "node src/cli/index.js serve",
+    "create": "node src/cli/index.js create",
+    "list": "node src/cli/index.js list",
+    "test": "jest --coverage",
+    "test:watch": "jest --watch"
+  },
+  "keywords": [
+    "url",
+    "shortener",
+    "redirect",
+    "self-hosted"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "better-sqlite3": "^9.0.0",
+    "dotenv": "^16.0.3",
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "jest": "^29.5.0",
+    "nodemon": "^3.0.1",
+    "supertest": "^6.3.3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
